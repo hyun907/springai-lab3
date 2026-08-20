@@ -14,10 +14,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.skala.springai.lab3.tools.ApprovalTools;
+
 /**
  * Day 3 실습 엔드포인트. Step 이 진행되면서 여기에 하나씩 추가된다.
  *
- * <p>Step 0 — 근거 문서를 넣고, 무엇이 들어갔는지 눈으로 확인하는 것까지.
+ * <p>Step 0 — 근거 문서를 넣고, 무엇이 들어갔는지 눈으로 확인한다.
+ * <p>Step 3 — 담당자용 승인 API. <b>모델이 닿을 수 없는 경로</b>에 둔다.
  */
 @RestController
 @RequestMapping("/lab3")
@@ -25,10 +28,13 @@ public class Lab3Controller {
 
     private final Lab3IngestService ingestService;
     private final VectorStore vectorStore;
+    private final ApprovalTools approvalTools;
 
-    public Lab3Controller(Lab3IngestService ingestService, VectorStore vectorStore) {
+    public Lab3Controller(Lab3IngestService ingestService, VectorStore vectorStore,
+                          ApprovalTools approvalTools) {
         this.ingestService = ingestService;
         this.vectorStore = vectorStore;
+        this.approvalTools = approvalTools;
     }
 
     /** 이걸 안 하면 나중에 규정 질문에 "확인되지 않습니다" 만 나온다. */
@@ -75,5 +81,22 @@ public class Lab3Controller {
         result.put("total", all.size());
         result.put("bySource", bySource);
         return result;
+    }
+
+    // ── Step 3 — 담당자용(모델이 아니라 사람이 쓰는 API) ──────────
+
+    /** 대기 중인 요청 목록. 도구가 만든 티켓은 전부 여기서 멈춰 있어야 한다. */
+    @GetMapping("/approvals")
+    public List<ApprovalTools.Approval> pending() {
+        return approvalTools.pending();
+    }
+
+    /**
+     * 실행 버튼은 사람이 누른다. 모델에게는 이 경로를 아예 알려 주지 않는다.
+     * 운영에서는 여기에 @PreAuthorize("hasRole('ADMIN')") 가 붙는다.
+     */
+    @PostMapping("/approvals/approve")
+    public ApprovalTools.Approval approve(@RequestParam String id) {
+        return approvalTools.approve(id);
     }
 }
