@@ -11,6 +11,7 @@ import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -45,18 +46,14 @@ public class Lab3Controller {
 
     // ── Step 5 — 상담 ─────────────────────────────────────────
 
-    @GetMapping("/chat")
-    public AnswerDto chat(@RequestParam String q,
-                          @RequestParam(defaultValue = "user-1") String userId,
-                          @RequestParam(defaultValue = "s1") String sessionId) {
-        return chatService.ask(q, userId, sessionId);
+    @PostMapping("/chat")
+    public AnswerDto chat(@RequestBody ChatRequest request) {
+        return chatService.ask(request.question(), request.userIdOrDefault(), request.sessionIdOrDefault());
     }
 
-    @GetMapping(value = "/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<String> stream(@RequestParam String q,
-                               @RequestParam(defaultValue = "user-1") String userId,
-                               @RequestParam(defaultValue = "s1") String sessionId) {
-        return chatService.stream(q, userId, sessionId);
+    @PostMapping(value = "/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<String> stream(@RequestBody ChatRequest request) {
+        return chatService.stream(request.question(), request.userIdOrDefault(), request.sessionIdOrDefault());
     }
 
     /** 실습 ㉠ 확인용 — 차단이 메모리보다 뒤에 있으면 막았어야 할 문장이 여기 남는다. */
