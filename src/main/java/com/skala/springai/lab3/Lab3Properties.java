@@ -13,6 +13,7 @@ public record Lab3Properties(
         int chunkSize,              // 청크 하나의 목표 토큰 수
         int minChunkSizeChars,      // 이보다 짧으면 다음 조각과 붙인다
         int topK,                   // 근거로 가져올 조각 수
-        double similarityThreshold  // 이 점수 미만은 근거로 치지 않는다
+        double similarityThreshold, // 이 점수 미만은 근거로 치지 않는다
+        int maxMemoryMessages       // 대화 윈도우 — 최근 N개만 유지
 ) {
 }

@@ -34,6 +34,7 @@ lab3:
   # 샘플 ch11 은 0.6 이지만 이 문서 세트에서는 전부 걸러진다.
   # lab2 EXPERIMENTS.md 실험 E — 0.7 에서 9/10 → 1/10. 정답 조각 점수가 0.30~0.49 에 몰려 있다.
   similarity-threshold: 0.3
+  max-memory-messages: 20    # 길어진 대화는 잘라 토큰을 통제한다
 
 # ── API 문서 · Swagger UI ──────────────────────────────────
 #   화면 http://localhost:8080/swagger-ui.html   문서 /v3/api-docs
