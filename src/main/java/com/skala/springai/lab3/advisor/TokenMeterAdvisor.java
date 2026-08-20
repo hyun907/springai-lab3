@@ -41,7 +41,7 @@ public class TokenMeterAdvisor implements CallAdvisor, StreamAdvisor {
         long started = System.nanoTime();
         ChatClientResponse response = chain.nextCall(request);
 
-        recordLatency(started, "call");
+        recordLatency(started);
         recordTokens(usageOf(response));
         return response;
     }
@@ -60,13 +60,14 @@ public class TokenMeterAdvisor implements CallAdvisor, StreamAdvisor {
                     }
                 })
                 .doFinally(signal -> {
-                    recordLatency(started, "stream");
+                    recordLatency(started);
                     recordTokens(lastSeen.get());
                 });
     }
 
-    private void recordLatency(long startedNanos, String phase) {
-        registry.timer("ai.latency", "phase", phase)
+    private void recordLatency(long startedNanos) {
+        // 교재 303쪽 — phase=model. 가장 안쪽이라 실제로 모델 시간만 잡힌다
+        registry.timer("ai.latency", "phase", "model")
                 .record(System.nanoTime() - startedNanos, TimeUnit.NANOSECONDS);
     }
 
@@ -100,9 +101,12 @@ public class TokenMeterAdvisor implements CallAdvisor, StreamAdvisor {
         return "tokenMeter";
     }
 
-    /** 낮을수록 바깥 — 계측은 바깥쪽에 둬야 안쪽 전체 시간이 잡힌다. */
+    /**
+     * 교재 301쪽 그대로 900 — 가장 안쪽이다. 모델 호출만의 시간을 재기 위해서다.
+     * 바깥에 두면 검색·차단 시간이 섞여 모델이 느린 건지 검색이 느린 건지 구분이 안 된다.
+     */
     @Override
     public int getOrder() {
-        return 10;
+        return 900;
     }
 }

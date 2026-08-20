@@ -7,7 +7,6 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
-import org.springframework.ai.chat.client.advisor.SafeGuardAdvisor;
 import org.springframework.ai.chat.client.advisor.api.Advisor;
 import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,27 +27,11 @@ class AdvisorOrderTest {
     private List<Advisor> assistantAdvisors;
 
     @Test
-    @DisplayName("인젝션 차단이 메모리 저장보다 앞이다")
-    void 인젝션차단이_메모리보다_앞이다() {
-        assertThat(order(PromptInjectionAdvisor.class))
-                .isLessThan(order(MessageChatMemoryAdvisor.class));
-    }
-
-    @Test
-    @DisplayName("민감어 차단이 메모리 저장보다 앞이다")
-    void 민감어차단이_메모리보다_앞이다() {
+    @DisplayName("차단이 메모리 저장보다 앞이다 — 완료 기준 6")
+    void 차단이_메모리보다_앞이다() {
         // 뒤에 두면 걸러야 할 문구가 이미 이력에 저장된 뒤다
-        assertThat(order(SafeGuardAdvisor.class))
+        assertThat(order(SafetyAdvisor.class))
                 .isLessThan(order(MessageChatMemoryAdvisor.class));
-    }
-
-    @Test
-    @DisplayName("계측이 가장 바깥이다 — 안쪽 전체 시간이 잡혀야 한다")
-    void 계측이_가장_바깥이다() {
-        int 계측 = order(TokenMeterAdvisor.class);
-
-        assertThat(assistantAdvisors).allSatisfy(a ->
-                assertThat(a.getOrder()).isGreaterThanOrEqualTo(계측));
     }
 
     @Test
@@ -56,6 +39,15 @@ class AdvisorOrderTest {
     void 근거검색이_메모리보다_안쪽이다() {
         assertThat(order(QuestionAnswerAdvisor.class))
                 .isGreaterThan(order(MessageChatMemoryAdvisor.class));
+    }
+
+    @Test
+    @DisplayName("계측이 가장 안쪽이다 — 모델 호출 시간만 잡혀야 한다")
+    void 계측이_가장_안쪽이다() {
+        int 계측 = order(TokenMeterAdvisor.class);
+
+        assertThat(assistantAdvisors).allSatisfy(a ->
+                assertThat(a.getOrder()).isLessThanOrEqualTo(계측));
     }
 
     private int order(Class<?> type) {

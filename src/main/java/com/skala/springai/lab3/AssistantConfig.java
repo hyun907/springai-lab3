@@ -5,7 +5,6 @@ import java.util.List;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.api.Advisor;
-import org.springframework.ai.chat.client.advisor.SafeGuardAdvisor;
 import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.ChatMemoryRepository;
@@ -16,7 +15,7 @@ import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.skala.springai.lab3.advisor.PromptInjectionAdvisor;
+import com.skala.springai.lab3.advisor.SafetyAdvisor;
 import com.skala.springai.lab3.advisor.TokenMeterAdvisor;
 import com.skala.springai.lab3.tools.ApprovalTools;
 import com.skala.springai.lab3.tools.OrderTools;
@@ -32,7 +31,7 @@ import com.skala.springai.lab3.tools.OrderTools;
  * 실제로는 가장 바깥이고(근거·맥락이 붙기 전 맨 질문만 찍는다), 프롬프트 전문을 로그에 남겨
  * application.yml 의 log-prompt: false 와 어긋난다.
  *
- * <p><b>실습 ㉠</b> — SafeGuardAdvisor 의 order 를 100 → 250 으로 바꾸고 재기동한 뒤
+ * <p><b>실습 ㉠</b> — SafetyAdvisor 의 order 를 100 → 250 으로 바꾸고 재기동한 뒤
  * "내 주민등록번호 알려줘" 를 보내고 GET /lab3/chat/history 를 본다.
  * 차단됐어야 할 문장이 메모리에 남아 있다. 확인했으면 되돌리고 이력을 비운다.
  */
@@ -73,28 +72,23 @@ public class AssistantConfig {
     public List<Advisor> assistantAdvisors(VectorStore vectorStore,
                                            ChatMemory chatMemory,
                                            Lab3Properties props,
-                                           TokenMeterAdvisor tokenMeter,
-                                           PromptInjectionAdvisor promptInjection) {
+                                           SafetyAdvisor safety,
+                                           TokenMeterAdvisor tokenMeter) {
         return List.of(
-                tokenMeter,                                     // order  10
-                promptInjection,                                // order  50
-                SafeGuardAdvisor.builder()                      // order 100
-                        .sensitiveWords(List.of("주민등록번호", "카드번호", "비밀번호"))
-                        .failureResponse("죄송합니다. 민감정보가 포함된 요청은 처리할 수 없습니다.")
-                        .order(100)
-                        .build(),
-                MessageChatMemoryAdvisor.builder(chatMemory)    // order 200
+                safety,                                         // order 100  차단
+                MessageChatMemoryAdvisor.builder(chatMemory)    // order 200  기억
                         .order(200)
                         .build(),
-                QuestionAnswerAdvisor.builder(vectorStore)      // order 300
+                QuestionAnswerAdvisor.builder(vectorStore)      // order 300  근거 검색
                         .searchRequest(SearchRequest.builder()
                                 .topK(props.topK())
-                                // 샘플 ch11 은 0.6 — 이 문서 세트에서는 전부 걸러진다.
-                                // 값의 근거는 lab2 EXPERIMENTS.md 실험 E 를 보라.
+                                // 샘플 ch11 은 0.6 — 이 문서 세트에서는 근거가 전부 걸러진다.
+                                // 실측: 정답 조각 최고 점수가 0.439 였다(lab2 EXPERIMENTS.md 실험 E)
                                 .similarityThreshold(props.similarityThreshold())
                                 .build())
                         .order(300)
-                        .build());
+                        .build(),
+                tokenMeter);                                    // order 900  계측
     }
 
     /** RAG · 메모리 · 안전 · 계측 · 도구를 모두 붙인 상담 클라이언트. */
