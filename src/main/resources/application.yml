@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: springai-lab3
+
+  ai:
+    openai:
+      # 키는 소스에 넣지 않는다.  export OPENAI_API_KEY="sk-..."
+      # 기본값이 있어 키가 없어도 앱은 뜬다 — 실제 모델 호출 시점에만 401 이 난다.
+      api-key: ${OPENAI_API_KEY:not-set}
+      chat:
+        options:
+          model: gpt-4o-mini
+          temperature: 0.7
+      embedding:
+        options:
+          model: text-embedding-3-small
+
+    # 운영에서는 프롬프트 원문 로깅을 반드시 끈다(개인정보가 그대로 쌓인다).
+    chat:
+      observations:
+        log-prompt: false
+      client:
+        observations:
+          log-prompt: false
+
+server:
+  port: 8080
+
+# ── 실습 파라미터 — 코드에 상수를 남기지 않는다 ──────────────
+lab3:
+  chunk-size: 400            # 청크 하나의 목표 토큰 수
+  min-chunk-size-chars: 200  # 이보다 짧으면 다음 조각과 붙인다
+  top-k: 4                   # 근거로 가져올 조각 수
+  # 샘플 ch11 은 0.6 이지만 이 문서 세트에서는 전부 걸러진다.
+  # lab2 EXPERIMENTS.md 실험 E — 0.7 에서 9/10 → 1/10. 정답 조각 점수가 0.30~0.49 에 몰려 있다.
+  similarity-threshold: 0.3
+
+# ── API 문서 · Swagger UI ──────────────────────────────────
+#   화면 http://localhost:8080/swagger-ui.html   문서 /v3/api-docs
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+    display-request-duration: true
+    doc-expansion: none
+  default-produces-media-type: application/json
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      application: springai-lab3
+
+logging:
+  level:
+    com.skala.springai.lab3: DEBUG
+    AI_TOOL_AUDIT: INFO
