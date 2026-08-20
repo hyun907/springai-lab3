@@ -12,9 +12,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.skala.springai.lab3.tools.ApprovalTools;
+
+import reactor.core.publisher.Flux;
 
 /**
  * Day 3 실습 엔드포인트. Step 이 진행되면서 여기에 하나씩 추가된다.
@@ -29,12 +33,44 @@ public class Lab3Controller {
     private final Lab3IngestService ingestService;
     private final VectorStore vectorStore;
     private final ApprovalTools approvalTools;
+    private final Lab3ChatService chatService;
 
     public Lab3Controller(Lab3IngestService ingestService, VectorStore vectorStore,
-                          ApprovalTools approvalTools) {
+                          ApprovalTools approvalTools, Lab3ChatService chatService) {
         this.ingestService = ingestService;
         this.vectorStore = vectorStore;
         this.approvalTools = approvalTools;
+        this.chatService = chatService;
+    }
+
+    // ── Step 5 — 상담 ─────────────────────────────────────────
+
+    @GetMapping("/chat")
+    public AnswerDto chat(@RequestParam String q,
+                          @RequestParam(defaultValue = "user-1") String userId,
+                          @RequestParam(defaultValue = "s1") String sessionId) {
+        return chatService.ask(q, userId, sessionId);
+    }
+
+    @GetMapping(value = "/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<String> stream(@RequestParam String q,
+                               @RequestParam(defaultValue = "user-1") String userId,
+                               @RequestParam(defaultValue = "s1") String sessionId) {
+        return chatService.stream(q, userId, sessionId);
+    }
+
+    /** 실습 ㉠ 확인용 — 차단이 메모리보다 뒤에 있으면 막았어야 할 문장이 여기 남는다. */
+    @GetMapping("/chat/history")
+    public List<String> history(@RequestParam(defaultValue = "user-1") String userId,
+                                @RequestParam(defaultValue = "s1") String sessionId) {
+        return chatService.history(userId, sessionId);
+    }
+
+    @DeleteMapping("/chat/history")
+    public Map<String, String> clearHistory(@RequestParam(defaultValue = "user-1") String userId,
+                                            @RequestParam(defaultValue = "s1") String sessionId) {
+        chatService.clearHistory(userId, sessionId);
+        return Map.of("status", "cleared", "sessionId", sessionId);
     }
 
     /** 이걸 안 하면 나중에 규정 질문에 "확인되지 않습니다" 만 나온다. */
