@@ -4,8 +4,6 @@ import java.time.LocalDate;
 import java.util.Map;
 import java.util.Optional;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -24,7 +22,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class OrderTools {
 
-    private static final Logger log = LoggerFactory.getLogger(OrderTools.class);
 
     /** 데모용 인메모리 주문 데이터. 실제로는 리포지토리를 주입한다.
      *  실제 서비스에서는 OrderRepository 를 생성자로 주입받아 DB 에서 조회한다
@@ -46,7 +43,6 @@ public class OrderTools {
             ToolContext context) {
 
         String userId = currentUser(context);
-        log.info("[TOOL] orderStatus orderId={} by={}", orderId, userId);
 
         return findOwned(orderId, userId)
                 .map(o -> "주문 %s · 품목 %s · 상태 %s · 예상도착 %s"

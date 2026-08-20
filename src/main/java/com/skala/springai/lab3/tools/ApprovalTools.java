@@ -6,8 +6,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -25,7 +23,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class ApprovalTools {
 
-    private static final Logger log = LoggerFactory.getLogger(ApprovalTools.class);
 
     private final Map<String, Approval> approvals = new ConcurrentHashMap<>();
     private final AtomicInteger sequence = new AtomicInteger(1000);
@@ -48,10 +45,6 @@ public class ApprovalTools {
 
         approvals.put(id, new Approval(id, normalize(type), orderId, reason,
                 userId, Instant.now(), "PENDING"));
-
-        // 감사 로그 — 누가·언제·무엇을 요청했는지가 남아야 되돌아볼 수 있다
-        log.warn("[APPROVAL] {} 요청 id={} order={} by={} reason={}",
-                normalize(type), id, orderId, userId, reason);
 
         return "%s 요청 %s 번으로 접수했습니다. 담당자 승인 후 1~3영업일 내 처리됩니다."
                 .formatted("REFUND".equals(normalize(type)) ? "환불" : "교환", id);
