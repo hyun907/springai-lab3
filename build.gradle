@@ -30,7 +30,6 @@ dependencies {
     // ── 웹 · 문서 ──────────────────────────────────────────────
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    implementation 'org.springframework.boot:spring-boot-starter-aop'          // 도구 감사 Aspect
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.6'   // /swagger-ui.html
     runtimeOnly 'io.micrometer:micrometer-registry-prometheus'                 // /actuator/prometheus
 

@@ -15,6 +15,7 @@ import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.skala.springai.lab3.advisor.AuditAdvisor;
 import com.skala.springai.lab3.advisor.SafetyAdvisor;
 import com.skala.springai.lab3.advisor.TokenMeterAdvisor;
 import com.skala.springai.lab3.tools.ApprovalTools;
@@ -72,9 +73,11 @@ public class AssistantConfig {
     public List<Advisor> assistantAdvisors(VectorStore vectorStore,
                                            ChatMemory chatMemory,
                                            Lab3Properties props,
+                                           AuditAdvisor auditAdvisor,
                                            SafetyAdvisor safety,
                                            TokenMeterAdvisor tokenMeter) {
         return List.of(
+                auditAdvisor,                                   // order   0  가장 바깥
                 safety,                                         // order 100  차단
                 MessageChatMemoryAdvisor.builder(chatMemory)    // order 200  기억
                         .order(200)

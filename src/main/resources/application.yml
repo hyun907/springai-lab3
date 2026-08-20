@@ -61,4 +61,4 @@ management:
 logging:
   level:
     com.skala.springai.lab3: DEBUG
-    AI_TOOL_AUDIT: INFO
+    AI_AUDIT: INFO

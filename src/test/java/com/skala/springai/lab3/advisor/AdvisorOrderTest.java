@@ -27,6 +27,15 @@ class AdvisorOrderTest {
     private List<Advisor> assistantAdvisors;
 
     @Test
+    @DisplayName("감사가 가장 바깥이다 — 요청 전체가 기록되어야 한다")
+    void 감사가_가장_바깥이다() {
+        int 감사 = order(AuditAdvisor.class);
+
+        assertThat(assistantAdvisors).allSatisfy(a ->
+                assertThat(a.getOrder()).isGreaterThanOrEqualTo(감사));
+    }
+
+    @Test
     @DisplayName("차단이 메모리 저장보다 앞이다 — 완료 기준 6")
     void 차단이_메모리보다_앞이다() {
         // 뒤에 두면 걸러야 할 문구가 이미 이력에 저장된 뒤다
