@@ -18,18 +18,12 @@ import io.micrometer.core.instrument.MeterRegistry;
 import reactor.core.publisher.Flux;
 
 /**
- * Step 6 — 토큰·지연 계측.
+ * 토큰·지연 계측. 보이지 않는 비용은 줄일 수도 없다.
  *
- * <p>보이지 않는 비용은 줄일 수도 없다.
+ * <p>샘플 ch11 은 CallAdvisor 만 구현한다 — 그러면 스트리밍에서 이 Advisor 가 통째로 빠지고
+ * 지표가 조용히 멈춘다. 로그가 안 남는 것을 로그로 알 수는 없다. 그래서 둘 다 구현한다.
  *
- * <p><b>함정 ㉡</b> — 샘플 코드(ch11)는 {@code CallAdvisor} 만 구현한다.
- * 그러면 스트리밍 호출에서 이 Advisor 가 통째로 빠지고, 지표는 조용히 늘지 않는다.
- * <b>로그가 안 남는 것을 로그로 알 수는 없다.</b> 그래서 여기서는 둘 다 구현한다.
- *
- * <p>실습에서는 {@code StreamAdvisor} 를 잠시 지워 보고 {@code /lab3/chat/stream} 을
- * 호출한 뒤 {@code ai.tokens} 가 늘지 않는 것을 눈으로 확인한다.
- *
- * <p>확인: {@code GET /actuator/metrics/ai.tokens} · {@code /actuator/prometheus}
+ * <p>확인: {@code GET /actuator/metrics/ai.tokens}
  */
 @Component
 public class TokenMeterAdvisor implements CallAdvisor, StreamAdvisor {

@@ -52,15 +52,6 @@ class OrderToolsTest {
     }
 
     @Test
-    @DisplayName("최근 주문 목록에 남의 주문이 섞이지 않는다")
-    void 최근_주문은_본인_것만_나온다() {
-        String result = tools.recentOrders(context("user-1"));
-
-        assertThat(result).contains("12345").contains("12346");
-        assertThat(result).doesNotContain("99999");
-    }
-
-    @Test
     @DisplayName("toolContext 에 userId 가 없으면 즉시 실패한다")
     void 컨텍스트가_없으면_실패한다() {
         // 조용히 통과시키면 권한 검증이 통째로 사라진 채 돌아간다 — 터지는 편이 낫다

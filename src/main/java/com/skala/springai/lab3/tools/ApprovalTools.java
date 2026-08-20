@@ -57,14 +57,6 @@ public class ApprovalTools {
                 .formatted("REFUND".equals(normalize(type)) ? "환불" : "교환", id);
     }
 
-    @Tool(description = "접수된 요청의 처리 상태를 조회한다.")
-    public String approvalStatus(@ToolParam(description = "요청 번호(예: AP-1001)") String approvalId) {
-        Approval a = approvals.get(approvalId);
-        return a == null
-                ? "해당 요청 번호를 찾을 수 없습니다."
-                : "요청 %s · 유형 %s · 상태 %s".formatted(a.id(), a.type(), a.status());
-    }
-
     // ── 담당자용(모델이 아니라 사람이 쓰는 API) ─────────────────
 
     public List<Approval> pending() {

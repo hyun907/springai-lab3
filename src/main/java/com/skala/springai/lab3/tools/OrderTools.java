@@ -1,7 +1,6 @@
 package com.skala.springai.lab3.tools;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -54,25 +53,6 @@ public class OrderTools {
                         .formatted(o.id(), o.item(), o.status(), o.eta()))
                 // 없는 주문과 남의 주문을 구분해 알려 주면 그 자체가 정보 노출이다
                 .orElse("해당 주문을 찾을 수 없습니다.");
-    }
-
-    @Tool(description = "사용자의 최근 주문 목록을 조회한다. 최대 5건까지 반환한다.")
-    public String recentOrders(ToolContext context) {
-        String userId = currentUser(context);
-        log.info("[TOOL] recentOrders by={}", userId);
-
-        List<Order> mine = ORDERS.values().stream()
-                .filter(o -> o.ownerId().equals(userId))
-                .sorted((a, b) -> b.eta().compareTo(a.eta()))
-                .limit(5)
-                .toList();
-
-        if (mine.isEmpty()) {
-            return "조회된 주문이 없습니다.";
-        }
-        return mine.stream()
-                .map(o -> "- %s / %s / %s".formatted(o.id(), o.item(), o.status()))
-                .reduce("최근 주문 %d건:".formatted(mine.size()), (a, b) -> a + "\n" + b);
     }
 
     /**
