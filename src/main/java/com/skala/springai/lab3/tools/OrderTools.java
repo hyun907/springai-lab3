@@ -27,7 +27,10 @@ public class OrderTools {
 
     private static final Logger log = LoggerFactory.getLogger(OrderTools.class);
 
-    /** 데모용 인메모리 주문 데이터. 실제로는 리포지토리를 주입한다. */
+    /** 데모용 인메모리 주문 데이터. 실제로는 리포지토리를 주입한다.
+     *  실제 서비스에서는 OrderRepository 를 생성자로 주입받아 DB 에서 조회한다
+    */
+    
     private static final Map<String, Order> ORDERS = Map.of(
             "12345", new Order("12345", "user-1", "배송중", LocalDate.of(2026, 7, 30), "무선 이어폰"),
             "12346", new Order("12346", "user-1", "배송완료", LocalDate.of(2026, 7, 20), "USB-C 케이블"),
